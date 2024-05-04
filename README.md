@@ -6,7 +6,7 @@
 - you can view the same data via the neo4j browser client `http://localhost:7474/browser/`
 ![Screenshot](screenshot.png)
 
-- you can mess around the prompt crawler using `intial.ipynb` it uses methods from `dynamics.py`
+- you can mess around the prompt crawler using `initial.ipynb` it uses methods from `dynamics.py`
 
 ## notes
 
