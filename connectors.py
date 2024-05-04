@@ -1,7 +1,7 @@
 from py2neo import Graph
 from py2neo import Node, Relationship
 
-from openai import openai
+import openai
     
 from dataclasses import dataclass, field
 
@@ -13,7 +13,7 @@ from os import environ
 class Assertion:
     name: str
     description: str
-    method: function
+    method: callable
 
     def evaluate(self, prompt: str, response: str) -> bool:
         return self.method(prompt, response)
@@ -63,5 +63,6 @@ class neo4jConnector:
         relationship = Relationship(node1, relationship, node2)
         self.graph.create(relationship)
         return relationship
+
 
 
