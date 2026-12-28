@@ -58,6 +58,8 @@ class gptConnector:
         content = output.choices[0].message.content
         try:
             names = json.loads(content)["names"]
+            if not isinstance(names, list):
+                raise TypeError("names is not a list")
             response = list(dict.fromkeys(name.strip() for name in names if name.strip()))
         except (TypeError, ValueError, KeyError, AttributeError):
             print(f"Ignored a reply that was not a list of names: {content!r}")
