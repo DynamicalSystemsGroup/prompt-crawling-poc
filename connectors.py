@@ -8,6 +8,9 @@ from dataclasses import dataclass
 import json
 from os import environ
 
+def neo4j_uri() -> str:
+    return environ.get("NEO4J_URI", "bolt://localhost:7687")
+
 def neo4j_password() -> str:
     password = environ.get("NEO4J_PASSWORD")
     if not password:

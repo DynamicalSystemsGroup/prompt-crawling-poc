@@ -1,12 +1,10 @@
 from neo4j import GraphDatabase
 
-from connectors import neo4j_password
+from connectors import neo4j_password, neo4j_uri
 
-uri = "bolt://localhost:7687"  # Update this URI if you're connecting to a remote instance or cloud service
+uri = neo4j_uri()  # Set NEO4J_URI if you're connecting to a remote instance or cloud service
 username = "neo4j"
 password = neo4j_password()
-
-driver = GraphDatabase.driver(uri, auth=(username, password))
 
 def create_graph(tx):
     # Create Games
@@ -61,8 +59,10 @@ def create_graph(tx):
                "CREATE (g)-[:AVAILABLE_ON]->(p)", platform_id=platform_id)
 
 
-with driver.session() as session:
-    session.execute_write(lambda tx: tx.run("MATCH (n) DETACH DELETE n"))  # This line wipes the database
-    session.execute_write(create_graph)
+def initialize():
+    with GraphDatabase.driver(uri, auth=(username, password)) as driver, driver.session() as session:
+        session.execute_write(lambda tx: tx.run("MATCH (n) DETACH DELETE n").consume())  # This line wipes the database
+        session.execute_write(create_graph)
 
-driver.close()
+if __name__ == "__main__":
+    initialize()
