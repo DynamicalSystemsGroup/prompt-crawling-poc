@@ -52,13 +52,9 @@ def update_game_attributes(game_id):
     current_attributes_query = "MATCH (g:Game {name: $game_name})-[:HAS_ATTRIBUTE]->(a:Attribute) RETURN a.name AS name"
     current_attributes_result = neo4j_conn.graph.run(current_attributes_query, game_name=game_name).data()
     current_attributes_list = ', '.join([attr['name'] for attr in current_attributes_result])
-    prompt = f"The current gameplay attributes for the game {game_name}, which refer to aspects of the game experienced by players, are: {current_attributes_list}. Please list the updated attributes formatted as comma-separated attribute names."
+    prompt = f"The current gameplay attributes for the game {game_name}, which refer to aspects of the game experienced by players, are: {current_attributes_list}. Please list the updated attributes as a list of attribute names."
     response_data = gpt_conn.prompt(prompt)
-    response = response_data['response']
-    # Strip preamble and extract only the list of attributes
-    attribute_list_start = response.find(':') + 1  # Find the colon and start extracting after it
-    attribute_list = response[attribute_list_start:]
-    new_attributes = [attr.strip() for attr in attribute_list.split(',')]
+    new_attributes = response_data['response']
     
     # Update attributes
     for attr_name in new_attributes:
@@ -95,10 +91,9 @@ def update_game_platforms(game_id):
     current_platforms_query = "MATCH (g:Game {name: $game_name})-[:AVAILABLE_ON]->(p:Platform) RETURN p.name AS name"
     current_platforms_result = neo4j_conn.graph.run(current_platforms_query, game_name=game_name).data()
     current_platforms_list = ', '.join([plat['name'] for plat in current_platforms_result])
-    prompt = f"The current platforms for the game {game_name} are: {current_platforms_list}. Please list the updated platforms formatted as comma-separated platform names."
+    prompt = f"The current platforms for the game {game_name} are: {current_platforms_list}. Please list the updated platforms as a list of platform names."
     response_data = gpt_conn.prompt(prompt)
-    response = response_data['response']
-    new_platforms = response.split(', ')  # Assuming the response is a comma-separated list of platforms
+    new_platforms = response_data['response']
     
     # Update platforms
     for plat_name in new_platforms:
@@ -136,9 +131,9 @@ def update_game_influences(game_id):
     
     # Use GPT to ask for influences related to the game
     game_name = game_node[0]['g']['name']
-    prompt = f"Considering the network of games based on their attributes and development history, which games likely influenced the creation of {game_name}? Please consider if the developers of the influencing games were involved in {game_name}, or if the influencing games predate {game_name} and share key attributes such as gameplay mechanics, themes, or narrative elements."
+    prompt = f"Considering the network of games based on their attributes and development history, which games likely influenced the creation of {game_name}? Please consider if the developers of the influencing games were involved in {game_name}, or if the influencing games predate {game_name} and share key attributes such as gameplay mechanics, themes, or narrative elements. Give only the titles of the games, most influential first."
     response_data = gpt_conn.prompt(prompt)
-    influenced_games = response_data['response'].split(', ')
+    influenced_games = response_data['response']
     
     # Process each influenced game
     for influenced_game_name in influenced_games:
@@ -147,17 +142,10 @@ def update_game_influences(game_id):
         influenced_game_node = neo4j_conn.graph.run(influenced_game_query, influenced_game_name=influenced_game_name).data()
         
         if not influenced_game_node:
-            # Verify if the influenced game name is actually a game before creating a node
-            is_game_prompt = f"Is '{influenced_game_name}' a game?"
-            is_game_response = gpt_conn.prompt(is_game_prompt)
-            if 'yes' in is_game_response['response'].lower():
-                # Create new game node
-                new_game_properties = {"name": influenced_game_name}
-                new_game_node = neo4j_conn.create_node("Game", new_game_properties)
-                print(f"Game '{influenced_game_name}' added to the database.")
-            else:
-                print(f"'{influenced_game_name}' is not identified as a game. Node creation skipped.")
-                continue
+            # Create new game node
+            new_game_properties = {"name": influenced_game_name}
+            new_game_node = neo4j_conn.create_node("Game", new_game_properties)
+            print(f"Game '{influenced_game_name}' added to the database.")
         else:
             new_game_node = influenced_game_node[0]
         

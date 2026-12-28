@@ -3,11 +3,10 @@ from py2neo import Node, Relationship
 
 import openai
     
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
-#import requests
+import json
 from os import environ
-#import re
 
 def neo4j_password() -> str:
     password = environ.get("NEO4J_PASSWORD")
@@ -21,36 +20,52 @@ class Assertion:
     description: str
     method: callable
 
-    def evaluate(self, prompt: str, response: str) -> bool:
+    def evaluate(self, prompt: str, response: list[str]) -> bool:
         return self.method(prompt, response)
     
+# The shape every reply must have: a list of names and nothing else
+LIST_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "names",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {"names": {"type": "array", "items": {"type": "string"}}},
+            "required": ["names"],
+            "additionalProperties": False,
+        },
+    },
+}
+
 @dataclass
 class gptConnector:
-    model_identifier: str = "gpt-4-1106-preview"
+    model_identifier: str = "gpt-5.6-sol"
     role: str = "user"
-    # Use default_factory for the mutable default value
-    auth: dict = field(default_factory=lambda: {"Authorization": f"Bearer {environ.get('OPENAI_API_KEY')}"})
 
-    def prompt(self, prompt: str, assertions: list[Assertion]=[]) -> str:
+    def prompt(self, prompt: str, assertions: list[Assertion]=[]) -> dict:
         """
-        Method to send a prompt to the LLM and return its response using the openai package.
+        Method to send a prompt to the LLM and return its response as a list of names.
+        A reply that isn't such a list is reported and treated as an empty list.
+        OpenAI errors (missing key, no quota, ...) are raised, so a crawl stops instead of carrying on.
         """
+        output = openai.OpenAI().chat.completions.create(
+            model=self.model_identifier,
+            reasoning_effort="low",
+            messages=[{"role": self.role, "content": prompt}],
+            response_format=LIST_FORMAT,
+        )
+        content = output.choices[0].message.content
         try:
-            output = openai.ChatCompletion.create(
-                model=self.model_identifier,
-                messages=[{"role": self.role, "content": prompt}]
-            )
-            
-            response=output['choices'][0]['message']['content']
-            assessment = {assertion.name: assertion.evaluate(prompt, response) for assertion in assertions}
+            names = json.loads(content)["names"]
+            response = list(dict.fromkeys(name.strip() for name in names if name.strip()))
+        except (TypeError, ValueError, KeyError, AttributeError):
+            print(f"Ignored a reply that was not a list of names: {content!r}")
+            response = []
 
-            # Extract the content from the response
-            return {"response":response, "assessment": assessment}
-        
-        except openai.error.OpenAIError as e:
-            # Handle any OpenAI related errors
-            return f"An error occurred: {e}"
-        
+        assessment = {assertion.name: assertion.evaluate(prompt, response) for assertion in assertions}
+        return {"response": response, "assessment": assessment}
+
 @dataclass
 class neo4jConnector:
     uri: str #= "bolt://localhost:768
