@@ -76,11 +76,12 @@ Repaired by @mzargham using Claude Code.
 | Artifact | What was done |
 | --- | --- |
 | Concept, seed data, graph structure | original |
-| Prompts | original, except the last words, which now ask for a list or for titles only |
+| Prompts | original, except the last words, which now ask for a list, or for full video game titles only |
 | Attributes and platforms rules | original, but replies are no longer cut at commas |
 | Influences rule | repaired: apostrophes no longer break it, and new games get the id the crawl needs |
 | "Is this a game?" check on each influence | removed: replies are now lists of titles |
 | The crawl | written in 2024 but could not run: it crashed on the first game and could not find the next. Rebuilt to do what it was written to do |
+| Duplicate names | added: a different spelling of a name already in the graph is not stored again, and a short table merges platforms with several names, such as PC and Microsoft Windows |
 | Limits on the crawl | added: each game is updated once, and at most 3 influences are followed from each |
 | Model | `gpt-5.6-sol`, which OpenAI [names as the replacement](https://developers.openai.com/api/docs/deprecations) for the retired original |
 | Format of replies | Structured Outputs, the later feature described above |

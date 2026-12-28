@@ -60,6 +60,20 @@ def test_same_title_is_one_game_and_never_its_own_influence():
     assert names("Game") == ["Demon's Souls", "Elden Ring"]
     assert query("MATCH (g:Game)-[:INFLUENCED_BY]->(g) RETURN g") == []
 
+def test_other_spellings_of_a_known_name_are_not_added():
+    attributes, platforms = names("Attribute"), names("Platform")
+    server.reply = lambda prompt: json.dumps({"names": ["Single-player", "OPEN WORLD", "dark-fantasy"]})
+    dynamics.update_game_attributes(ELDEN_RING)
+    assert names("Attribute") == attributes
+    server.reply = lambda prompt: json.dumps({"names": ["PC", "Windows PC", "Microsoft Windows", "SteamOS", "Xbox Series X|S"]})
+    dynamics.update_game_platforms(ELDEN_RING)
+    assert names("Platform") == platforms
+
+def test_first_spelling_of_a_new_name_wins():
+    server.reply = lambda prompt: json.dumps({"names": ["Puzzle solving", "Puzzle-Solving", "C++"]})
+    dynamics.update_game_attributes(ELDEN_RING)
+    assert [name for name in names("Attribute") if name[:2] in ("Pu", "C+")] == ["C++", "Puzzle solving"]
+
 @pytest.mark.parametrize("reply", ["Sure! Here is the attributes list: PVP, Stealth", None, "", "{}", "[]", '{"names": "PVP"}', '{"names": [1]}'])
 def test_reply_that_is_not_a_list_stores_nothing(reply, capsys):
     before = snapshot()

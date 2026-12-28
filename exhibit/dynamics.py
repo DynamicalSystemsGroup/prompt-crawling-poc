@@ -20,6 +20,29 @@ def make_game_id(game_name):
     # Same style as the seed data: "Elden Ring" -> "game:elden_ring"
     return "game:" + re.sub(r"[\W_]+", "_", game_name.lower()).strip("_")
 
+def spelling_key(name):
+    # "Single-player", "Single Player" and "single player" are one name
+    return re.sub(r"[\W_]+", "", name.lower())
+
+# Platforms with more than one everyday name
+SAME_PLATFORM = {
+    "pc": ["Personal Computer"],
+    "windows": ["Personal Computer"],
+    "windowspc": ["Personal Computer"],
+    "microsoftwindows": ["Personal Computer"],
+    "msdos": ["DOS"],
+    "necpc98": ["PC-98"],
+    "necpc9801": ["PC-98"],
+    "xboxseriesxs": ["Xbox Series X", "Xbox Series S"],
+}
+
+def use_known_names(label, names):
+    """
+    Swap each name for the spelling already in the graph, if there is one. The first spelling wins.
+    """
+    known = {spelling_key(row["name"]): row["name"] for row in neo4j_conn.graph.run(f"MATCH (n:{label}) RETURN n.name AS name").data()}
+    return list(dict.fromkeys(known.setdefault(spelling_key(name), name) for name in names if spelling_key(name)))
+
 def ensure_platform_exists(platform_name):
     # Check if the platform already exists in the database
     platform_query = "MATCH (p:Platform {name: $platform_name}) RETURN p"
@@ -65,7 +88,7 @@ def update_game_attributes(game_id):
     current_attributes_list = ', '.join([attr['name'] for attr in current_attributes_result])
     prompt = f"The current gameplay attributes for the game {game_name}, which refer to aspects of the game experienced by players, are: {current_attributes_list}. Please list the updated attributes as a list of attribute names."
     response_data = gpt_conn.prompt(prompt)
-    new_attributes = response_data['response']
+    new_attributes = use_known_names("Attribute", response_data['response'])
     
     # Update attributes
     for attr_name in new_attributes:
@@ -100,7 +123,8 @@ def update_game_platforms(game_id):
     current_platforms_list = ', '.join([plat['name'] for plat in current_platforms_result])
     prompt = f"The current platforms for the game {game_name} are: {current_platforms_list}. Please list the updated platforms as a list of platform names."
     response_data = gpt_conn.prompt(prompt)
-    new_platforms = response_data['response']
+    new_platforms = [name for reply in response_data['response'] for name in SAME_PLATFORM.get(spelling_key(reply), [reply])]
+    new_platforms = use_known_names("Platform", new_platforms)
     
     # Update platforms
     for plat_name in new_platforms:
@@ -134,7 +158,7 @@ def update_game_influences(game_id):
     
     # Use GPT to ask for influences related to the game
     game_name = game_node[0]['g']['name']
-    prompt = f"Considering the network of games based on their attributes and development history, which games likely influenced the creation of {game_name}? Please consider if the developers of the influencing games were involved in {game_name}, or if the influencing games predate {game_name} and share key attributes such as gameplay mechanics, themes, or narrative elements. Give only the titles of the games, most influential first."
+    prompt = f"Considering the network of games based on their attributes and development history, which games likely influenced the creation of {game_name}? Please consider if the developers of the influencing games were involved in {game_name}, or if the influencing games predate {game_name} and share key attributes such as gameplay mechanics, themes, or narrative elements. Give only video games, by their full official titles, most influential first."
     response_data = gpt_conn.prompt(prompt)
     influenced_games = response_data['response']
     
