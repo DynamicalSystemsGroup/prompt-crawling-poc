@@ -10,3 +10,8 @@ dependencies = [
     "openai==3.76.1",
     "py2neo==2021.2.4",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

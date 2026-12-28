@@ -14,6 +14,22 @@ You need [Docker](https://docs.docker.com/get-docker/), [uv](https://docs.astral
   - `update_game_attributes`, `update_game_platforms` and `update_game_influences` update one game, with one model call each
   - `crawl_and_update` does all three, then moves on to the games that influenced it. With the defaults that is up to 40 games and 120 model calls
 
+## without an OpenAI key
+
+`emulated_openai.py` stands in for the OpenAI API and answers with a few canned lists, made up for testing. Nothing leaves your machine and nothing is charged. It writes to the same database, so run `initializedb.py` again before using the real model.
+
+- in one terminal: `uv run emulated_openai.py`
+- in another: `OPENAI_API_KEY=emulated OPENAI_BASE_URL=http://127.0.0.1:8765/v1 uv run --env-file .env jupyter notebook initial.ipynb`
+
+## tests
+
+The tests use the emulated API and a second, throwaway neo4j, so they never touch your data.
+
+- `docker compose --profile test up -d --wait neo4j-test`
+- `uv run --env-file .env pytest`
+
+## starting over
+
 The password is fixed when the database is first created. To start over with a new one, `docker compose down -v` deletes the database.
 
 ## notes from may 2024

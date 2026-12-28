@@ -9,9 +9,18 @@ services:
       NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env}
     volumes:
       - neo4j-data:/data
-    healthcheck:
+    healthcheck: &ready
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:7474"]
       interval: 5s
       retries: 30
+  neo4j-test: # thrown away with its container; the tests wipe it
+    profiles: [test]
+    image: neo4j:5.12.0
+    ports:
+      - "127.0.0.1:7688:7687"
+    tmpfs: /data
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env}
+    healthcheck: *ready
 volumes:
   neo4j-data:
