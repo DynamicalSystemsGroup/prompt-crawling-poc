@@ -113,8 +113,12 @@ plus the short table of platforms.
 
 ## Three form factors
 
-@mzargham's work keeps returning to three form factors: optimization, dynamics and networks. Each of these three pieces
-of language work leads with one of them.
+@mzargham's work keeps returning to three form factors: optimization, dynamics and networks. All three are in the PhD
+thesis, on numerical problems: methods that solve a network-wide problem step by step, each part using only the
+information near it. Prompt crawling works from nearby information too.
+
+After the PhD, @mzargham became a director of data science. Real-world problems there led deeper into work that is not
+numerical, including language. Each of these three pieces leads with one form factor.
 
 | Form factor | Work | What it does |
 | --- | --- | --- |
@@ -124,6 +128,8 @@ of language work leads with one of them.
 
 ## Related work
 
+- M. Zargham, ["Fast, Distributed Optimization Strategies for Resource Allocation in Networks"](https://repository.upenn.edu/handle/20.500.14332/28334),
+  PhD thesis, University of Pennsylvania, 2014.
 - [Omnipedia demo](https://github.com/mzargham/wiki-demo) (July 2024), with [@metasj](https://github.com/metasj):
   language models draft wiki articles, then check them against style guides before people review them.
 
