@@ -94,10 +94,36 @@ Repaired by @mzargham using Claude Code.
 *Not performed yet. This section will hold the results of running the notebook with the live model: the three rules in
 their 2024 order, then the crawl.*
 
-## Related exhibits and work
+## An older problem
 
-- [slim-frosty](https://github.com/mzargham/slim-frosty) (2019, restored 2026): the state is a text, and two small
-  language models take turns adding to it.
+A graph that grows itself needs to know when two names mean one thing. @mzargham had worked on that before, in natural
+language work that predates GPT models: a method for telling a new movie title from a misspelling of a known one, using
+edit distance and frequency. It was posed as an optimization: each new name goes to the known name with the greatest
+influence on it. Influence works like gravity, with frequency as the mass.
+
+- J. Castañón,
+  ["A Physics-based Approach for a Data Science Collaboration"](https://medium.com/ibm-watson/a-physics-based-approach-for-a-data-science-collaboration-56f6f4fef281),
+  IBM Watson blog, 8 May 2017. On joint work with M. Zargham, then Director of Data Science at Cadent.
+
+The article warns about two weak spots, very short names and sequels, and says the method is only as good as its measure
+of distance. The names in this graph hit both. By edit distance, "King's Field II" and "King's Field III" are 97% alike
+and are different games, while "PC" and "Personal Computer" are 21% alike and are the same thing. So the restoration
+does not use that method. It only merges spellings that match exactly once capitals, spaces and punctuation are ignored,
+plus the short table of platforms.
+
+## Three form factors
+
+@mzargham's work keeps returning to three form factors: optimization, dynamics and networks. Each of these three pieces
+of language work leads with one of them.
+
+| Form factor | Work | What it does |
+| --- | --- | --- |
+| Optimization | [Movie titles](https://medium.com/ibm-watson/a-physics-based-approach-for-a-data-science-collaboration-56f6f4fef281), with Jorge Castañón (2016 to 2017) | sends each noisy name to the known name that pulls on it most |
+| Dynamics | [slim-frosty](https://github.com/mzargham/slim-frosty) (2019, restored 2026) | two small language models take turns adding to a text, which is the state |
+| Networks | Prompt crawling (2024, restored 2026) | a language model grows a graph, one game at a time |
+
+## Related work
+
 - [Omnipedia demo](https://github.com/mzargham/wiki-demo) (July 2024), with [@metasj](https://github.com/metasj):
   language models draft wiki articles, then check them against style guides before people review them.
 
