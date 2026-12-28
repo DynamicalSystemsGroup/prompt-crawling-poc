@@ -1,10 +1,9 @@
 #for each game in the database use gpt to get a list of its attributes and platforms and create the corresponding nodes and relationships in the graph database.
-from connectors import gptConnector, neo4jConnector
-from os import environ
+from connectors import gptConnector, neo4jConnector, neo4j_password
 
 # Initialize connectors
 gpt_conn = gptConnector()
-neo4j_conn = neo4jConnector(uri="bolt://localhost:7687", user="neo4j", password="12345678")
+neo4j_conn = neo4jConnector(uri="bolt://localhost:7687", user="neo4j", password=neo4j_password())
 
 # Fetch games from the Neo4j database
 games_query = "MATCH (g:Game) RETURN g.id AS id, g.name AS name"

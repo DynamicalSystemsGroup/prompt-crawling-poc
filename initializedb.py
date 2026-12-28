@@ -1,8 +1,10 @@
 from neo4j import GraphDatabase
 
+from connectors import neo4j_password
+
 uri = "bolt://localhost:7687"  # Update this URI if you're connecting to a remote instance or cloud service
 username = "neo4j"
-password = "12345678"
+password = neo4j_password()
 
 driver = GraphDatabase.driver(uri, auth=(username, password))
 
@@ -60,7 +62,7 @@ def create_graph(tx):
 
 
 with driver.session() as session:
-    session.write_transaction(lambda tx: tx.run("MATCH (n) DETACH DELETE n"))  # This line wipes the database
-    session.write_transaction(create_graph)
+    session.execute_write(lambda tx: tx.run("MATCH (n) DETACH DELETE n"))  # This line wipes the database
+    session.execute_write(create_graph)
 
 driver.close()

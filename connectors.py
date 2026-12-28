@@ -9,6 +9,12 @@ from dataclasses import dataclass, field
 from os import environ
 #import re
 
+def neo4j_password() -> str:
+    password = environ.get("NEO4J_PASSWORD")
+    if not password:
+        raise RuntimeError("Set NEO4J_PASSWORD in your environment (see README.md).")
+    return password
+
 @dataclass
 class Assertion:
     name: str
@@ -49,7 +55,7 @@ class gptConnector:
 class neo4jConnector:
     uri: str #= "bolt://localhost:768
     user: str #= "neo4j"
-    password: str #= "password"
+    password: str
 
     def __post_init__(self):
         self.graph = Graph(uri=self.uri, auth=(self.user, self.password))
