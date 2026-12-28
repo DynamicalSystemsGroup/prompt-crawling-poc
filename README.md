@@ -91,8 +91,42 @@ Repaired by @mzargham using Claude Code.
 
 ### The human part: re-enacted
 
-*Not performed yet. This section will hold the results of running the notebook with the live model: the three rules in
-their 2024 order, then the crawl.*
+On 28 December 2026 the whole notebook was run once from the seed with the live model: the three rules in their 2024
+order, then the crawl. The full output is saved in [`initial.ipynb`](initial.ipynb).
+
+| | Seed | After the run |
+| --- | --- | --- |
+| Games | 1 | 46 |
+| Attributes | 7 | 98 |
+| Platforms | 7 | 23 |
+| Influence links | 0 | 93 |
+
+The crawl updated 14 games. The notebook made 45 model calls, which cost about $0.36.
+
+From *Elden Ring* it went back through the *Souls* games and *King's Field* to *Ultima Underworld*, *Wizardry* and
+*Dungeon Master*. This is the path it took. Each arrow points to an influence that the crawl then visited.
+
+```mermaid
+graph LR
+  ER["Elden Ring"] --> DS3["Dark Souls III"] & DS["Dark Souls"] & DeS["Demon's Souls"]
+  DS3 --> DS2["Dark Souls II"] & BB["Bloodborne"]
+  DS --> KF["King's Field"] & KF2["King's Field II"]
+  DeS --> KFA["King's Field: The Ancient City"] & ST["Shadow Tower"]
+  KF --> UU["Ultima Underworld: The Stygian Abyss"] & W["Wizardry: Proving Grounds of the Mad Overlord"] & DM["Dungeon Master"]
+  KFA --> KF3["King's Field III"]
+```
+
+What to look for:
+
+- **Shared ancestors.** The model is asked about one game at a time, yet its answers meet. *King's Field* was named by 8
+  of the 14 games and the first *Wizardry* by 6.
+- **One game, two names.** *King's Field IV* and *King's Field: The Ancient City* are the same game. The restoration
+  merges spellings, not different titles. The same goes for attributes such as "Action RPG" and "Action role-playing".
+- **Unchecked claims.** These are the model's answers. Nobody has checked them against sources, and another run would
+  give a different graph.
+
+This was the second live run that day. The first showed that differently spelled names piled up as duplicates, which led
+to the "Duplicate names" repair above.
 
 ## An older problem
 
@@ -114,7 +148,7 @@ plus the short table of platforms.
 ## Three form factors
 
 @mzargham's work keeps returning to three form factors: optimization, dynamics and networks. All three are in the
-[2014 PhD thesis](https://repository.upenn.edu/handle/20.500.14332/28334), on numerical problems:
+[2014 PhD thesis](https://repository.upenn.edu/items/5eb4284f-77f5-4728-907a-8def213b785d), on numerical problems:
 
 - **Networks.** The problem is moving goods or data packets through a network whose nodes know only their
   neighborhood. In the thesis's main method, Accelerated Dual Descent, a number N sets how many hops away each node's
@@ -143,7 +177,7 @@ numerical, including language. Each of these three pieces leads with one form fa
 
 ## Related work
 
-- M. Zargham, ["Fast, Distributed Optimization Strategies for Resource Allocation in Networks"](https://repository.upenn.edu/handle/20.500.14332/28334),
+- M. Zargham, ["Fast, Distributed Optimization Strategies for Resource Allocation in Networks"](https://repository.upenn.edu/items/5eb4284f-77f5-4728-907a-8def213b785d),
   PhD thesis, University of Pennsylvania, 2014.
 - [Omnipedia demo](https://github.com/mzargham/wiki-demo) (July 2024), with [@metasj](https://github.com/metasj):
   language models draft wiki articles, then check them against style guides before people review them.
