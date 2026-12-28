@@ -107,6 +107,21 @@ def test_default_crawl_is_at_most_40_games_and_120_calls(capsys):
     assert len(visited(capsys.readouterr().out)) == 40
     assert len(server.requests) == 120
 
+def test_one_ring_further_asks_only_about_games_at_the_edge(capsys):
+    dynamics.crawl_and_update(ELDEN_RING)
+    asked = set(visited(capsys.readouterr().out))
+    dynamics.one_ring_further()
+    edge = [line.split()[-1] for line in capsys.readouterr().out.splitlines() if line.startswith("--- edge")]
+    assert "game:sekiro" in edge  # named, but not followed by the crawl
+    # Games the crawl asked about come up again only if they got no influences
+    assert all(not query("MATCH (g:Game {id: $id})-[:INFLUENCED_BY]->(x) RETURN x", id=i) for i in asked & set(edge))
+
+def test_one_ring_further_stops_at_the_limit():
+    dynamics.update_game_influences(ELDEN_RING)
+    server.requests.clear()
+    dynamics.one_ring_further(max_games=2)
+    assert len(server.requests) == 6
+
 def test_running_out_of_credits_stops_the_crawl_and_it_can_be_rerun():
     server.out_of_credits_after = 7
     with pytest.raises(openai.RateLimitError):

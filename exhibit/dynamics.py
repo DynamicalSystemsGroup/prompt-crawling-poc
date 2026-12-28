@@ -215,3 +215,16 @@ def crawl_and_update(game_id, hops=3, max_influences=3):
                     visited.add(neighbor['neighbor_id'])
                     upcoming.append(neighbor['neighbor_id'])
         current = upcoming
+
+def one_ring_further(max_games=40):
+    """
+    New in 2026. Update the games at the edge of the graph: named as an influence, but never asked about.
+    The most often named go first. The default allows up to 40 games, or 120 model calls.
+    """
+    edge_query = """
+    MATCH (g:Game)<-[r:INFLUENCED_BY]-(:Game) WHERE NOT (g)-[:INFLUENCED_BY]->()
+    RETURN g.id AS id, count(r) AS named_by ORDER BY named_by DESC, id LIMIT $max_games
+    """
+    for game in neo4j_conn.graph.run(edge_query, max_games=max_games).data():
+        print(f"--- edge: updating {game['id']}")
+        update_game_record(game['id'])
