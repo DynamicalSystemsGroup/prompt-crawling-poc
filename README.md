@@ -121,7 +121,7 @@ What to look for:
 - **Shared ancestors.** The model is asked about one game at a time, yet its answers meet. *King's Field* was named by 8
   of the 14 games and the first *Wizardry* by 6.
 - **One game, two names.** *King's Field IV* and *King's Field: The Ancient City* are the same game. The restoration
-  merges spellings, not different titles. The same goes for attributes such as "Action RPG" and "Action role-playing".
+  merges spellings, not different titles ([why it stops there](#where-the-automation-stops)). The same goes for attributes such as "Action RPG" and "Action role-playing".
 - **Unchecked claims.** These are the model's answers. Nobody has checked them against sources, and another run would
   give a different graph.
 
@@ -144,6 +144,18 @@ of distance. The names in this graph hit both. By edit distance, "King's Field I
 and are different games, while "PC" and "Personal Computer" are 21% alike and are the same thing. So the restoration
 does not use that method. It only merges spellings that match exactly once capitals, spaces and punctuation are ignored,
 plus the short table of platforms.
+
+### Where the automation stops
+
+The duplicates that remain are left in on purpose. Asking a model for names is easy to automate. Deciding that two names
+mean one thing is a different job. Merge too little and one game's influence is split between two entries. Merge too much
+and two games become one, which is harder to notice and to undo. No spelling rule settles it: someone, or something, has
+to know that *King's Field IV* was sold abroad as *The Ancient City*.
+
+This is the identity resolution problem, also called record linkage or entity resolution. It has an abundant literature,
+from [Fellegi and Sunter's 1969 theory](https://doi.org/10.1080/01621459.1969.10501049) to textbooks such as
+[Christen's *Data Matching*](https://doi.org/10.1007/978-3-642-31164-2) (2012). We know how to solve it with those
+methods, and we do so in production systems. This is a concept demonstration, so the work on duplicates stops here.
 
 ## Three form factors
 
