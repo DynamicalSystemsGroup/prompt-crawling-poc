@@ -83,6 +83,7 @@ Repaired by @mzargham using Claude Code.
 | The crawl | written in 2024 but could not run: it crashed on the first game and could not find the next. Rebuilt to do what it was written to do |
 | Duplicate names | added: a different spelling of a name already in the graph is not stored again, and a short table merges platforms with several names, such as PC and Microsoft Windows |
 | Limits on the crawl | added: each game is updated once, and at most 3 influences are followed from each |
+| One ring further | new, not part of the 2024 work: asks about the games that were named but not followed |
 | Model | `gpt-5.6-sol`, which OpenAI [names as the replacement](https://developers.openai.com/api/docs/deprecations) for the retired original |
 | Format of replies | Structured Outputs, the later feature described above |
 | Database password | was written in the code, now read from the environment |
@@ -91,19 +92,25 @@ Repaired by @mzargham using Claude Code.
 
 ### The human part: re-enacted
 
-On 28 December 2026 the whole notebook was run once from the seed with the live model: the three rules in their 2024
-order, then the crawl. The full output is saved in [`initial.ipynb`](initial.ipynb).
+On 28 December 2026 the whole notebook was run from the seed with the live model: the three rules in their 2024 order,
+then the crawl. Then one new step was added, which went one ring further and asked about every game that had been named
+but not followed. The full output is saved in [`initial.ipynb`](initial.ipynb).
 
-| | Seed | After the run |
-| --- | --- | --- |
-| Games | 1 | 46 |
-| Attributes | 7 | 98 |
-| Platforms | 7 | 23 |
-| Influence links | 0 | 93 |
+![Neo4j Browser showing 138 games joined by 276 influence links](screenshot-2026.png)
 
-The crawl updated 14 games. The notebook made 45 model calls, which cost about $0.36.
+*The games and their influences after the run, in Neo4j Browser. Compare the [2024 screenshot](screenshot.png).*
 
-From *Elden Ring* it went back through the *Souls* games and *King's Field* to *Ultima Underworld*, *Wizardry* and
+| | Seed | After the crawl | One ring further |
+| --- | --- | --- | --- |
+| Games asked about | 0 | 14 | 46 |
+| Games in the graph | 1 | 46 | 138 |
+| Attributes | 7 | 98 | 235 |
+| Platforms | 7 | 23 | 54 |
+| Influence links | 0 | 93 | 276 |
+
+The crawl and the rules before it made 45 model calls and the extra ring made 96. Together they cost about $1.25.
+
+From *Elden Ring* the crawl went back through the *Souls* games and *King's Field* to *Ultima Underworld*, *Wizardry* and
 *Dungeon Master*. This is the path it took. Each arrow points to an influence that the crawl then visited.
 
 ```mermaid
@@ -118,15 +125,53 @@ graph LR
 
 What to look for:
 
-- **Shared ancestors.** The model is asked about one game at a time, yet its answers meet. *King's Field* was named by 8
-  of the 14 games and the first *Wizardry* by 6.
+- **Shared ancestors.** The model is asked about one game at a time, yet its answers meet. Of the 46 games
+  asked about, 12 named the first *Wizardry* and 11 named *King's Field*.
 - **One game, two names.** *King's Field IV* and *King's Field: The Ancient City* are the same game. The restoration
   merges spellings, not different titles ([why it stops there](#where-the-automation-stops)). The same goes for attributes such as "Action RPG" and "Action role-playing".
+- **One name, two games.** *Moria* was named as an influence on *Wizardry* (1981), which fits the 1970s game of that name.
+  Asked what influenced *Moria*, the model answered *Rogue* (1980), which fits a later game also called *Moria*.
 - **Unchecked claims.** These are the model's answers. Nobody has checked them against sources, and another run would
   give a different graph.
 
-This was the second live run that day. The first showed that differently spelled names piled up as duplicates, which led
+This was the second live run from the seed that day. The first showed that differently spelled names piled up as duplicates, which led
 to the "Duplicate names" repair above.
+
+## Meta parameters and sensitivity
+
+The graph is not simply "what the model knows". It also depends on choices made outside the rules. These are the ones
+used here, and what is known about how much each one matters.
+
+| Meta parameter | Value here | How sensitive is the result? |
+| --- | --- | --- |
+| Hops | 3 | **Measured.** Moderate: each extra hop adds games steadily |
+| Influences followed per game | 3 | **Measured.** High, with a jump between 5 and 7 |
+| Extra ring | one, up to 40 games | **Measured.** High: it tripled the number of games |
+| Rules for duplicate names | exact spelling, plus a short table | **Measured** on the first run's answers. Attributes fell from 113 to 96 and platforms from 29 to 23. The crawl's path did not change |
+| Chance | one answer per question | **Observed.** *Elden Ring* was asked about twice in this run. The top three stayed the same, but only 7 of the 12 games named were in both answers |
+| Prompt wording | 2024 wording, plus "most influential first" | Not tested. It asks about shared developers, which probably favors a studio's own games |
+| Model and reasoning effort | `gpt-5.6-sol`, low | Not tested |
+| Seed | *Elden Ring* | Not tested. Probably decisive: every path starts there |
+
+The two crawl limits were measured by replaying the crawl over the saved answers, which costs nothing. Each cell shows
+games asked about / games named.
+
+| Influences followed | 1 hop | 2 hops | 3 hops | 4 hops |
+| --- | --- | --- | --- | --- |
+| 1 | 2 / 13 | 3 / 21 | 4 / 25 | 5 / 27 |
+| 2 | 3 / 21 | 6 / 29 | 10 / 40 | 16 / 49 |
+| **3** | 4 / 25 | 10 / 32 | **14 / 46** | 21 / 56 |
+| 5 | 6 / 30 | 14 / 35+ | 20 / 51+ | 34 / 75+ |
+| 7 | 8 / 35 | 28 / 71+ | 63 / 88+ | 80 / 113+ |
+
+A plus sign means the replay reached games that were never asked about, so the real numbers would be higher. This is one
+set of answers from one seed. Another run would shift the numbers.
+
+***Zelda* shows what a limit can hide.** The model named *Breath of the Wild* sixth for *Elden Ring* and *Ocarina of Time*
+seventh for *Dark Souls*. Following three influences, or even five, the crawl never asks about either. Following seven, it
+does, and the rest of the *Zelda* series comes in behind them. The most named game moves too: with three followed, it is
+*King's Field* after three hops, and *Wizardry* has drawn level after four. The history the graph
+tells depends on where the crawl stops.
 
 ## An older problem
 
@@ -238,7 +283,7 @@ OPENAI_API_KEY=emulated OPENAI_BASE_URL=http://127.0.0.1:8765/v1 uv run --env-fi
 
 ### Visit with the live model
 
-This costs money: a full run makes up to 123 calls to `gpt-5.6-sol`. Put your key in `.env` as `OPENAI_API_KEY`, plant
+This costs money: a full run makes up to 243 calls to `gpt-5.6-sol`. Put your key in `.env` as `OPENAI_API_KEY`, plant
 the seed again, and open the notebook:
 
 ```bash
