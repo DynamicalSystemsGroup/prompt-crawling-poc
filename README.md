@@ -113,9 +113,24 @@ plus the short table of platforms.
 
 ## Three form factors
 
-@mzargham's work keeps returning to three form factors: optimization, dynamics and networks. All three are in the PhD
-thesis, on numerical problems: methods that solve a network-wide problem step by step, each part using only the
-information near it. Prompt crawling works from nearby information too.
+@mzargham's work keeps returning to three form factors: optimization, dynamics and networks. All three are in the
+[2014 PhD thesis](https://repository.upenn.edu/handle/20.500.14332/28334), on numerical problems:
+
+- **Networks.** The problem is moving goods or data packets through a network whose nodes know only their
+  neighborhood. In the thesis's main method, Accelerated Dual Descent, a number N sets how many hops away each node's
+  information comes from. Looking further makes each step more accurate but costs more communication.
+- **Optimization.** Routing is posed as finding the cheapest flow, and the methods are judged by how fast they get there.
+- **Dynamics.** Packets waiting at each node are the state. The later chapters prove that the queues stay under control
+  while packets arrive at random, and borrow from control theory to shorten them.
+
+Two ideas from the thesis are easy to recognize in the later language work:
+
+- **A physical force picks the match.** Backpressure, the 1992 routing algorithm the thesis builds on, treats queues like
+  fluid under pressure: each link serves the flow with the largest pressure difference. The movie title work sends each
+  name to the known name with the strongest gravity-like pull.
+- **Local steps, counted in hops.** Prompt crawling also updates one node at a time and counts hops. The hops mean
+  something different, though: here they set how far the crawl spreads, not how far each update looks. And nothing here
+  is proven to converge.
 
 After the PhD, @mzargham became a director of data science. Real-world problems there led deeper into work that is not
 numerical, including language. Each of these three pieces leads with one form factor.
