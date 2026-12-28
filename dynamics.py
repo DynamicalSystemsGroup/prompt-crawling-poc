@@ -11,8 +11,8 @@ games = neo4j_conn.graph.run(games_query).data()
 
 def ensure_platform_exists(platform_name):
     # Check if the platform already exists in the database
-    platform_query = f"MATCH (p:Platform {{name: '{platform_name}'}}) RETURN p"
-    existing_platform = neo4j_conn.graph.run(platform_query).data()
+    platform_query = "MATCH (p:Platform {name: $platform_name}) RETURN p"
+    existing_platform = neo4j_conn.graph.run(platform_query, platform_name=platform_name).data()
     
     # If the platform does not exist, create it
     if not existing_platform:
@@ -27,8 +27,8 @@ def ensure_platform_exists(platform_name):
 
 def ensure_attribute_exists(attribute_name):
     # Check if the attribute already exists in the database
-    attribute_query = f"MATCH (a:Attribute {{name: '{attribute_name}'}}) RETURN a"
-    existing_attribute = neo4j_conn.graph.run(attribute_query).data()
+    attribute_query = "MATCH (a:Attribute {name: $attribute_name}) RETURN a"
+    existing_attribute = neo4j_conn.graph.run(attribute_query, attribute_name=attribute_name).data()
     
     # If the attribute does not exist, create it
     if not existing_attribute:
@@ -40,8 +40,8 @@ def ensure_attribute_exists(attribute_name):
 
 def update_game_attributes(game_id):
     # Fetch the game node
-    game_query = f"MATCH (g:Game {{id: '{game_id}'}}) RETURN g"
-    game_node = neo4j_conn.graph.run(game_query).data()
+    game_query = "MATCH (g:Game {id: $game_id}) RETURN g"
+    game_node = neo4j_conn.graph.run(game_query, game_id=game_id).data()
     
     if not game_node:
         print(f"No game found with ID: {game_id}")
@@ -49,8 +49,8 @@ def update_game_attributes(game_id):
     
     # Use GPT to ask for attributes related to the game
     game_name = game_node[0]['g']['name']  # Assuming the name is stored under 'name'
-    current_attributes_query = f"MATCH (g:Game {{name: '{game_name}'}})-[:HAS_ATTRIBUTE]->(a:Attribute) RETURN a.name AS name"
-    current_attributes_result = neo4j_conn.graph.run(current_attributes_query).data()
+    current_attributes_query = "MATCH (g:Game {name: $game_name})-[:HAS_ATTRIBUTE]->(a:Attribute) RETURN a.name AS name"
+    current_attributes_result = neo4j_conn.graph.run(current_attributes_query, game_name=game_name).data()
     current_attributes_list = ', '.join([attr['name'] for attr in current_attributes_result])
     prompt = f"The current gameplay attributes for the game {game_name}, which refer to aspects of the game experienced by players, are: {current_attributes_list}. Please list the updated attributes formatted as comma-separated attribute names."
     response_data = gpt_conn.prompt(prompt)
@@ -66,12 +66,12 @@ def update_game_attributes(game_id):
         ensure_attribute_exists(attr_name)
         
         # Create relationship if it doesn't exist
-        relationship_query = f"""
-        MATCH (g:Game {{id: '{game_id}'}}), (a:Attribute {{name: '{attr_name}'}})
+        relationship_query = """
+        MATCH (g:Game {id: $game_id}), (a:Attribute {name: $attr_name})
         MERGE (g)-[r:HAS_ATTRIBUTE]->(a)
         RETURN r
         """
-        relationship = neo4j_conn.graph.run(relationship_query).data()
+        relationship = neo4j_conn.graph.run(relationship_query, game_id=game_id, attr_name=attr_name).data()
         
         if not relationship:
             print(f"Relationship between Game '{game_id}' and Attribute '{attr_name}' created.")
@@ -83,8 +83,8 @@ def update_game_attributes(game_id):
 
 def update_game_platforms(game_id):
     # Fetch the game node
-    game_query = f"MATCH (g:Game {{id: '{game_id}'}}) RETURN g"
-    game_node = neo4j_conn.graph.run(game_query).data()
+    game_query = "MATCH (g:Game {id: $game_id}) RETURN g"
+    game_node = neo4j_conn.graph.run(game_query, game_id=game_id).data()
     
     if not game_node:
         print(f"No game found with ID: {game_id}")
@@ -92,8 +92,8 @@ def update_game_platforms(game_id):
     
     # Use GPT to ask for platforms related to the game
     game_name = game_node[0]['g']['name']  # Assuming the name is stored under 'name'
-    current_platforms_query = f"MATCH (g:Game {{name: '{game_name}'}})-[:AVAILABLE_ON]->(p:Platform) RETURN p.name AS name"
-    current_platforms_result = neo4j_conn.graph.run(current_platforms_query).data()
+    current_platforms_query = "MATCH (g:Game {name: $game_name})-[:AVAILABLE_ON]->(p:Platform) RETURN p.name AS name"
+    current_platforms_result = neo4j_conn.graph.run(current_platforms_query, game_name=game_name).data()
     current_platforms_list = ', '.join([plat['name'] for plat in current_platforms_result])
     prompt = f"The current platforms for the game {game_name} are: {current_platforms_list}. Please list the updated platforms formatted as comma-separated platform names."
     response_data = gpt_conn.prompt(prompt)
@@ -103,8 +103,8 @@ def update_game_platforms(game_id):
     # Update platforms
     for plat_name in new_platforms:
         # Ensure the platform exists in the database
-        platform_query = f"MATCH (p:Platform {{name: '{plat_name}'}}) RETURN p"
-        platform_node = neo4j_conn.graph.run(platform_query).data()
+        platform_query = "MATCH (p:Platform {name: $plat_name}) RETURN p"
+        platform_node = neo4j_conn.graph.run(platform_query, plat_name=plat_name).data()
         if not platform_node:
             platform_properties = {"name": plat_name}
             new_platform_node = neo4j_conn.create_node("Platform", platform_properties)
@@ -113,12 +113,12 @@ def update_game_platforms(game_id):
             print(f"Platform '{plat_name}' already exists in the database.")
         
         # Create relationship if it doesn't exist
-        relationship_query = f"""
-        MATCH (g:Game {{id: '{game_id}'}}), (p:Platform {{name: '{plat_name}'}})
+        relationship_query = """
+        MATCH (g:Game {id: $game_id}), (p:Platform {name: $plat_name})
         MERGE (g)-[r:AVAILABLE_ON]->(p)
         RETURN r
         """
-        relationship = neo4j_conn.graph.run(relationship_query).data()
+        relationship = neo4j_conn.graph.run(relationship_query, game_id=game_id, plat_name=plat_name).data()
         
         if not relationship:
             print(f"Relationship between Game '{game_id}' and Platform '{plat_name}' created.")
@@ -127,8 +127,8 @@ def update_game_platforms(game_id):
 
 def update_game_influences(game_id):
     # Fetch the game node
-    game_query = f"MATCH (g:Game {{id: '{game_id}'}}) RETURN g"
-    game_node = neo4j_conn.graph.run(game_query).data()
+    game_query = "MATCH (g:Game {id: $game_id}) RETURN g"
+    game_node = neo4j_conn.graph.run(game_query, game_id=game_id).data()
     
     if not game_node:
         print(f"No game found with ID: {game_id}")
@@ -143,8 +143,8 @@ def update_game_influences(game_id):
     # Process each influenced game
     for influenced_game_name in influenced_games:
         # Check if the influenced game exists in the database
-        influenced_game_query = f"MATCH (g:Game {{name: '{influenced_game_name}'}}) RETURN g"
-        influenced_game_node = neo4j_conn.graph.run(influenced_game_query).data()
+        influenced_game_query = "MATCH (g:Game {name: $influenced_game_name}) RETURN g"
+        influenced_game_node = neo4j_conn.graph.run(influenced_game_query, influenced_game_name=influenced_game_name).data()
         
         if not influenced_game_node:
             # Verify if the influenced game name is actually a game before creating a node
@@ -162,12 +162,12 @@ def update_game_influences(game_id):
             new_game_node = influenced_game_node[0]
         
         # Create relationship if it doesn't exist
-        relationship_query = f"""
-        MATCH (g:Game {{id: '{game_id}'}}), (ig:Game {{name: '{influenced_game_name}'}})
+        relationship_query = """
+        MATCH (g:Game {id: $game_id}), (ig:Game {name: $influenced_game_name})
         MERGE (g)-[r:INFLUENCED_BY]->(ig)
         RETURN r
         """
-        relationship = neo4j_conn.graph.run(relationship_query).data()
+        relationship = neo4j_conn.graph.run(relationship_query, game_id=game_id, influenced_game_name=influenced_game_name).data()
         
         if not relationship:
             print(f"Relationship 'INFLUENCED_BY' between '{game_name}' and '{influenced_game_name}' created.")
