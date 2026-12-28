@@ -1,39 +1,176 @@
 # prompt-crawling-poc
 
-You need [Docker](https://docs.docker.com/get-docker/), [uv](https://docs.astral.sh/uv/) and an OpenAI account.
+*A graph as the state, a language model as the local update rule: starting from one video game, the graph grows itself*
+**[@mzargham](https://github.com/mzargham). 4 May 2024. Restored and re-enacted December 2026.**
 
-- copy `.env.example` to `.env` (git ignores it) and fill in both values:
-  - `NEO4J_PASSWORD`: pick one, at least 8 characters. The database is created with it
-  - `OPENAI_API_KEY`: calls are made to `gpt-5.6-sol` and cost money
-- start a local neo4j, reachable only from your machine: `docker compose up -d --wait`
-- put the seed data in place: `uv run --env-file .env initializedb.py`. **This wipes everything already in that database**
-- you can view the data via the neo4j browser client `http://localhost:7474/browser/` (user `neo4j`, your password)
-![Screenshot](screenshot.png)
+> This is a museum exhibit. It is complete, sealed and not maintained. Please look, run it, and leave it as you found it.
 
-- mess around with the prompt crawler: `uv run --env-file .env jupyter notebook initial.ipynb`. It uses methods from `dynamics.py`
-  - `update_game_attributes`, `update_game_platforms` and `update_game_influences` update one game, with one model call each
-  - `crawl_and_update` does all three, then moves on to the games that influenced it. With the defaults that is up to 40 games and 120 model calls
+## About the work
 
-## without an OpenAI key
+This prototype was built in one afternoon, on Saturday 4 May 2024. It starts from a small graph with one video game in
+it, Elden Ring, linked to its attributes and platforms. Then it applies a few local rules. Each one works the same way:
 
-`emulated_openai.py` stands in for the OpenAI API and answers with a few canned lists, made up for testing. Nothing leaves your machine and nothing is charged. It writes to the same database, so run `initializedb.py` again before using the real model.
+1. **Look.** Read a game from the graph. For attributes and platforms, also read what is already linked to it.
+2. **Ask.** Put that in a prompt, and ask a language model what belongs there.
+3. **Write back.** Add the answer to the graph as new nodes and links.
 
-- in one terminal: `uv run emulated_openai.py`
-- in another: `OPENAI_API_KEY=emulated OPENAI_BASE_URL=http://127.0.0.1:8765/v1 uv run --env-file .env jupyter notebook initial.ipynb`
+There are three rules: one for attributes, one for platforms, and one for the games that influenced this one. The third
+is what makes it a crawl. It adds new games, and the same three rules can then be applied to them.
 
-## tests
+The model never sees the whole graph, only one game at a time.
 
-The tests use the emulated API and a second, throwaway neo4j, so they never touch your data.
+## The period: May 2024
 
-- `docker compose --profile test up -d --wait neo4j-test`
-- `uv run --env-file .env pytest`
+- **The model** was `gpt-4-1106-preview`, a preview of GPT-4 Turbo
+  [announced in November 2023](https://openai.com/index/new-models-and-developer-products-announced-at-devday/).
+- **Replies were prose.** The code asked for a comma-separated list, then cut whatever came back at the commas.
+- **Strict formats came later.** OpenAI introduced
+  [Structured Outputs](https://openai.com/index/introducing-structured-outputs-in-the-api/), which force a reply into a
+  given shape, on 6 August 2024. That was three months after this prototype.
 
-## starting over
+## What happened that afternoon
 
-The password is fixed when the database is first created. To start over with a new one, `docker compose down -v` deletes the database.
+| Time (US Eastern) | Commit |
+| --- | --- |
+| 12:28 | [Initial commit](https://github.com/DynamicalSystemsGroup/prompt-crawling-poc/commit/9b81d05) |
+| 14:41 | ["hacky first working code"](https://github.com/DynamicalSystemsGroup/prompt-crawling-poc/commit/d8316a5) |
+| 16:51 | ["demo!"](https://github.com/DynamicalSystemsGroup/prompt-crawling-poc/commit/ecdaa1f) |
+| 16:53 | [The README](https://github.com/DynamicalSystemsGroup/prompt-crawling-poc/commit/0432aa4) |
 
-## notes from may 2024
+![The graph in the neo4j browser in May 2024, with Elden Ring in the middle](screenshot.png)
 
-its still pretty messy since the LLM responses are non-determinstic and poorly formatted but the core concept is proven out. you can use the neo4j database as the "state" and then write "local" dynamics which update the game type nodes locally including populating their neighborhood with platforms, attributes and other games. the newly added games can iteratively be updated using the same local methods and everything becomes interlinked.
+*The graph in May 2024. Elden Ring is in the middle, platforms are blue and attributes are orange. Among the attributes
+are pieces of the model's own small talk: "the attributes list" and "As of my up…".*
 
-Its very finicky so its probably not worth worrying about making the prompts better until the we sort out tools for coercing results into the right shape -- eg, extracting and formatting lists from responses. Another key step would be to make much more modular code where the querying, prompting, processing prompts into desired structures then writing back to the db are clearly seperated.
+The attributes and platforms rules ran. The influences rule did not finish. Asked which games influenced Elden Ring, the
+model wrote an essay, and the code cut it at the commas. These were stored as games:
+
+- "Elden Ring is a game developed by FromSoftware and published by Bandai Namco Entertainment"
+- "also directed by Hidetaka Miyazaki and developed by FromSoftware. Elden Ring carries forward the challenging combat"
+
+Then it reached "2. Bloodborne: Another of Miyazaki's creations". The apostrophe broke the database query, and the
+notebook stopped there. The crawl from game to game was written, but never run.
+
+### The 2024 notes
+
+From the original README, unedited:
+
+> its still pretty messy since the LLM responses are non-determinstic and poorly formatted but the core concept is proven out. you can use the neo4j database as the "state" and then write "local" dynamics which update the game type nodes locally including populating their neighborhood with platforms, attributes and other games. the newly added games can iteratively be updated using the same local methods and everything becomes interlinked.
+>
+> Its very finicky so its probably not worth worrying about making the prompts better until the we sort out tools for coercing results into the right shape -- eg, extracting and formatting lists from responses. Another key step would be to make much more modular code where the querying, prompting, processing prompts into desired structures then writing back to the db are clearly seperated.
+
+## Where it was found
+
+In this repository, as it was left. The four commits of 4 May 2024 are untouched, and everything after them is from
+December 2026. See [the code as it was](https://github.com/DynamicalSystemsGroup/prompt-crawling-poc/tree/0432aa4) and
+[the notebook with its 2024 output](https://github.com/DynamicalSystemsGroup/prompt-crawling-poc/blob/0432aa4/initial.ipynb).
+
+## Restored and re-enacted
+
+Done in December 2026. The code was restored. Then its use was re-enacted.
+
+### The machine part: restored
+
+Repaired by @mzargham using Claude Code.
+
+| Artifact | What was done |
+| --- | --- |
+| Concept, seed data, graph structure | original |
+| Prompts | original, except the last words, which now ask for a list or for titles only |
+| Attributes and platforms rules | original, but replies are no longer cut at commas |
+| Influences rule | repaired: apostrophes no longer break it, and new games get the id the crawl needs |
+| "Is this a game?" check on each influence | removed: replies are now lists of titles |
+| The crawl | written in 2024 but could not run: it crashed on the first game and could not find the next. Rebuilt to do what it was written to do |
+| Limits on the crawl | added: each game is updated once, and at most 3 influences are followed from each |
+| Model | `gpt-5.6-sol`, which OpenAI [names as the replacement](https://developers.openai.com/api/docs/deprecations) for the retired original |
+| Format of replies | Structured Outputs, the later feature described above |
+| Database password | was written in the code, now read from the environment |
+| Software versions | current ones, pinned; neo4j 5.12.0 is the version in the 2024 screenshot |
+| Emulated API and tests | new, not part of the 2024 work |
+
+### The human part: re-enacted
+
+*Not performed yet. This section will hold the results of running the notebook with the live model: the three rules in
+their 2024 order, then the crawl.*
+
+## Related exhibits and work
+
+- [slim-frosty](https://github.com/mzargham/slim-frosty) (2019, restored 2026): the state is a text, and two small
+  language models take turns adding to it.
+- [Omnipedia demo](https://github.com/mzargham/wiki-demo) (July 2024), with [@metasj](https://github.com/metasj):
+  language models draft wiki articles, then check them against style guides before people review them.
+
+## Quickstart
+
+You need [Docker](https://docs.docker.com/get-docker/) and [uv](https://docs.astral.sh/uv/). You do not need an OpenAI
+account: the exhibit comes with an emulated one.
+
+```bash
+git clone https://github.com/DynamicalSystemsGroup/prompt-crawling-poc.git
+```
+
+```bash
+cd prompt-crawling-poc
+```
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and choose a `NEO4J_PASSWORD` of at least 8 characters. Git ignores this file. Then start the database,
+which only your own machine can reach, and plant the seed. **The second command wipes whatever is in that database.**
+
+```bash
+docker compose up -d --wait
+```
+
+```bash
+uv run --env-file .env exhibit/initializedb.py
+```
+
+### Visit without an OpenAI key
+
+The emulated API answers with a few canned lists, made up for testing. They are not model output. Leave it running:
+
+```bash
+uv run exhibit/emulated_openai.py
+```
+
+In a second terminal, open the notebook and choose **Run > Run All Cells**:
+
+```bash
+OPENAI_API_KEY=emulated OPENAI_BASE_URL=http://127.0.0.1:8765/v1 uv run --env-file .env jupyter notebook initial.ipynb
+```
+
+### Visit with the live model
+
+This costs money: a full run makes up to 123 calls to `gpt-5.6-sol`. Put your key in `.env` as `OPENAI_API_KEY`, plant
+the seed again, and open the notebook:
+
+```bash
+uv run --env-file .env jupyter notebook initial.ipynb
+```
+
+### See the graph
+
+Open <http://localhost:7474/browser/>, sign in as `neo4j` with your password, and run `MATCH (n) RETURN n`.
+
+### Leave
+
+This deletes the database. It is also how to change the password, which is fixed when the database is first created.
+
+```bash
+docker compose down -v
+```
+
+## Optional: run the tests
+
+They use the emulated API and a second, throwaway database, so they never touch your graph.
+
+```bash
+docker compose --profile test up -d --wait neo4j-test
+```
+
+```bash
+uv run --env-file .env pytest exhibit
+```

@@ -1,3 +1,7 @@
+"""
+Connections to the model and the database. May 2024, restored December 2026.
+Replaced: the model, the OpenAI interface, the fixed password. Added: replies must be lists.
+"""
 from py2neo import Graph
 from py2neo import Node, Relationship
 

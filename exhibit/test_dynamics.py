@@ -1,8 +1,8 @@
 """
-Runs the real code against a real neo4j and the emulated OpenAI API.
+Not part of the 2024 work. Runs the restored code against a real neo4j and the emulated OpenAI API.
 
     docker compose --profile test up -d --wait neo4j-test
-    uv run --env-file .env pytest
+    uv run --env-file .env pytest exhibit
 
 Every test wipes the database it uses, so these only ever use neo4j-test on port 7688.
 """

@@ -1,3 +1,8 @@
+"""
+The local update rules. May 2024, restored December 2026.
+update_game_attributes, _platforms and _influences were run in 2024. crawl_and_update was written
+then but could not run: it and update_game_record were rebuilt in 2026 to do what they were written to do.
+"""
 #for each game in the database use gpt to get a list of its attributes and platforms and create the corresponding nodes and relationships in the graph database.
 import re
 

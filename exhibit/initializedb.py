@@ -1,3 +1,6 @@
+"""
+The seed: Elden Ring, seven attributes, seven platforms. May 2024, data unchanged.
+"""
 from neo4j import GraphDatabase
 
 from connectors import neo4j_password, neo4j_uri

@@ -1,7 +1,7 @@
 """
-A stand-in for the OpenAI API, for running the crawler without a key or credits.
+Not part of the 2024 work. A stand-in for the OpenAI API, for running the crawler without a key or credits.
 
-    uv run emulated_openai.py
+    uv run exhibit/emulated_openai.py
 
 It answers the prompts in dynamics.py from the canned lists below. They are made up for
 testing: they are not model output and not a source of facts about games. It also refuses
