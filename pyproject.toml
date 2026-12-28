@@ -1,0 +1,12 @@
+[project]
+name = "prompt-crawling-poc"
+version = "0.1.0"
+description = "A graph as the state, an LLM as the local update rule"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "neo4j==6.4.1",
+    "notebook",
+    "openai==3.76.1",
+    "py2neo==2021.2.4",
+]

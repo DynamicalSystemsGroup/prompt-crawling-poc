@@ -1,14 +1,22 @@
 # prompt-crawling-poc
 
-- set up a local neo4j instance and make sure to set up your connection to it
-- make sure you have an openai account and put your api key in your environment variables so you can call gp4
-- run `initializedb.py` to get the seed data in place
-- you can view the same data via the neo4j browser client `http://localhost:7474/browser/`
+You need [Docker](https://docs.docker.com/get-docker/), [uv](https://docs.astral.sh/uv/) and an OpenAI account.
+
+- copy `.env.example` to `.env` (git ignores it) and fill in both values:
+  - `NEO4J_PASSWORD`: pick one, at least 8 characters. The database is created with it
+  - `OPENAI_API_KEY`: calls are made to `gpt-5.6-sol` and cost money
+- start a local neo4j, reachable only from your machine: `docker compose up -d --wait`
+- put the seed data in place: `uv run --env-file .env initializedb.py`. **This wipes everything already in that database**
+- you can view the data via the neo4j browser client `http://localhost:7474/browser/` (user `neo4j`, your password)
 ![Screenshot](screenshot.png)
 
-- you can mess around the prompt crawler using `initial.ipynb` it uses methods from `dynamics.py`
+- mess around with the prompt crawler: `uv run --env-file .env jupyter notebook initial.ipynb`. It uses methods from `dynamics.py`
+  - `update_game_attributes`, `update_game_platforms` and `update_game_influences` update one game, with one model call each
+  - `crawl_and_update` does all three, then moves on to the games that influenced it. With the defaults that is up to 40 games and 120 model calls
 
-## notes
+The password is fixed when the database is first created. To start over with a new one, `docker compose down -v` deletes the database.
+
+## notes from may 2024
 
 its still pretty messy since the LLM responses are non-determinstic and poorly formatted but the core concept is proven out. you can use the neo4j database as the "state" and then write "local" dynamics which update the game type nodes locally including populating their neighborhood with platforms, attributes and other games. the newly added games can iteratively be updated using the same local methods and everything becomes interlinked.
 
