@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: If you refer to this exhibit, please cite it as below.
+type: software
+title: "prompt-crawling-poc: a graph as the state, a language model as the local update rule"
+abstract: >-
+  Starting from one video game, a graph grows itself: a language model is asked about one game at a time, and its answers
+  are written back as new nodes and links. Built in one afternoon in May 2024, and restored and re-enacted in December
+  2026 as a sealed museum exhibit, with the notebook and the saved output of a live run. The model's answers have not
+  been checked against sources.
+authors:
+  - family-names: Zargham
+    given-names: Michael
+    orcid: https://orcid.org/0000-0001-5279-690X
+keywords:
+  - graphs
+  - knowledge graphs
+  - language models
+  - dynamical systems
+  - software preservation
+license: MIT
+repository-code: https://github.com/DynamicalSystemsGroup/prompt-crawling-poc
