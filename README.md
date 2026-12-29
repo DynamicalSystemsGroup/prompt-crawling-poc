@@ -86,7 +86,7 @@ Repaired by @mzargham using Claude Code.
 | One ring further | new, not part of the 2024 work: asks about the games that were named but not followed |
 | Model | `gpt-5.6-sol`, which OpenAI [names as the replacement](https://developers.openai.com/api/docs/deprecations) for the retired original |
 | Format of replies | Structured Outputs, the later feature described above |
-| Database password | was written in the code, now read from the environment |
+| Database password | was written in the code as `12345678`, a [*Spaceballs*](https://en.wikipedia.org/wiki/Spaceballs) joke about the combination on an idiot's luggage. The database it opened is long gone. Now read from the environment |
 | Software versions | current ones, pinned; neo4j 5.12.0 is the version in the 2024 screenshot |
 | Tests | new, not part of the 2024 work |
 
