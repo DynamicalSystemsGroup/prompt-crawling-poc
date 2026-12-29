@@ -3,6 +3,8 @@
 *A graph as the state, a language model as the local update rule: starting from one video game, the graph grows itself*
 **[@mzargham](https://github.com/mzargham). 4 May 2024. Restored and re-enacted December 2026.**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25734782.svg)](https://doi.org/10.5281/zenodo.25734782)
+
 > This is a museum exhibit. It is complete, sealed and not maintained. Please look, run it, and leave it as you found it.
 
 ## About the work
