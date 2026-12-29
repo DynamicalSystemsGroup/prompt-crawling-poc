@@ -199,8 +199,9 @@ to know that *King's Field IV* was sold abroad as *The Ancient City*.
 
 This is the identity resolution problem, also called record linkage or entity resolution. It has an abundant literature,
 from [Fellegi and Sunter's 1969 theory](https://doi.org/10.1080/01621459.1969.10501049) to textbooks such as
-[Christen's *Data Matching*](https://doi.org/10.1007/978-3-642-31164-2) (2012). We know how to solve it with those
-methods, and we do so in production systems. This is a concept demonstration, so the work on duplicates stops here.
+[Christen's *Data Matching*](https://doi.org/10.1007/978-3-642-31164-2) (2012). [Dynamical Systems
+Group](https://github.com/DynamicalSystemsGroup) (DSG) solves it with those methods in production systems. This is a
+concept demonstration, so the work on duplicates stops here.
 
 ## Three form factors
 
