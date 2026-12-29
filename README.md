@@ -88,7 +88,7 @@ Repaired by @mzargham using Claude Code.
 | Format of replies | Structured Outputs, the later feature described above |
 | Database password | was written in the code, now read from the environment |
 | Software versions | current ones, pinned; neo4j 5.12.0 is the version in the 2024 screenshot |
-| Emulated API and tests | new, not part of the 2024 work |
+| Tests | new, not part of the 2024 work |
 
 ### The human part: re-enacted
 
@@ -241,8 +241,8 @@ numerical, including language. Each of these three pieces leads with one form fa
 
 ## Quickstart
 
-You need [Docker](https://docs.docker.com/get-docker/) and [uv](https://docs.astral.sh/uv/). You do not need an OpenAI
-account: the exhibit comes with an emulated one.
+You need [Docker](https://docs.docker.com/get-docker/), [uv](https://docs.astral.sh/uv/), and an OpenAI API
+key with credit.
 
 ```bash
 git clone https://github.com/DynamicalSystemsGroup/prompt-crawling-poc.git
@@ -267,24 +267,10 @@ docker compose up -d --wait
 uv run --env-file .env exhibit/initializedb.py
 ```
 
-### Visit without an OpenAI key
+### Run the notebook
 
-The emulated API answers with a few canned lists, made up for testing. They are not model output. Leave it running:
-
-```bash
-uv run exhibit/emulated_openai.py
-```
-
-In a second terminal, open the notebook and choose **Run > Run All Cells**:
-
-```bash
-OPENAI_API_KEY=emulated OPENAI_BASE_URL=http://127.0.0.1:8765/v1 uv run --env-file .env jupyter notebook initial.ipynb
-```
-
-### Visit with the live model
-
-This costs money: a full run makes up to 243 calls to `gpt-5.6-sol`. Put your key in `.env` as `OPENAI_API_KEY`, plant
-the seed again, and open the notebook:
+This costs money: a full run makes up to 243 calls to `gpt-5.6-sol`. Put your key in `.env` as `OPENAI_API_KEY`, open
+the notebook, and choose **Run > Run All Cells**:
 
 ```bash
 uv run --env-file .env jupyter notebook initial.ipynb
@@ -304,7 +290,7 @@ docker compose down -v
 
 ## Optional: run the tests
 
-They use the emulated API and a second, throwaway database, so they never touch your graph.
+They use canned replies and a second, throwaway database, so they cost nothing and never touch your graph.
 
 ```bash
 docker compose --profile test up -d --wait neo4j-test
